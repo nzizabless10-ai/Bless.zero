@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Benk Chat</title>
+<style>
+:root{--p:#6d35e8;--p2:#9b5cff;--dark:#160c38;--bg:#f7f6fb;--muted:#77738b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17142a}
+.app{max-width:520px;margin:auto;min-height:100vh;background:#f7f6fb;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#170b3a,#6d35e8);color:#fff;padding:26px 20px 20px;border-radius:0 0 28px 28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#b06cff,#5e27dd);display:grid;place-items:center;font-size:30px;font-weight:800;box-shadow:0 8px 22px #190a5038}.brand b{font-size:25px}.brand span{opacity:.75;font-size:12px}
+.search{margin-top:20px;background:#ffffff20;border:1px solid #ffffff22;border-radius:16px;padding:13px 15px;color:#fff;display:flex;gap:9px}.search input{background:none;border:0;outline:0;color:#fff;width:100%;font-size:15px}.search input::placeholder{color:#ddd}
+.tabs{display:flex;gap:22px;margin-top:20px}.tabs button{border:0;background:none;color:#ffffff88;font-weight:700;padding:0 0 8px}.tabs .active{color:#fff;border-bottom:2px solid #fff}
+main{padding:16px 14px 90px;flex:1}.title{font-size:14px;font-weight:700;color:#77738b;margin:5px 4px 12px}
+.chat{display:flex;align-items:center;gap:13px;background:#fff;border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:0 3px 12px #1b0b3910}.avatar{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(135deg,#9b5cff,#5222ce);position:relative}.online{position:absolute;width:12px;height:12px;background:#35c878;border:2px solid white;border-radius:50%;right:-1px;bottom:1px}.info{flex:1}.name{font-weight:800;font-size:15px}.msg{font-size:13px;color:#858198;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time{font-size:11px;color:#9a96a8}
+.fab{position:fixed;right:max(20px,calc((100vw - 520px)/2 + 20px));bottom:25px;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#9b5cff,#5d2ad8);color:#fff;font-size:27px;box-shadow:0 10px 25px #5e2ad855}
+.screen{display:none;min-height:100vh;background:#f7f6fb}.screen.active{display:flex;flex-direction:column}.chathead{background:#fff;padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #eee}.back{border:0;background:none;font-size:25px}.messages{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto}.bubble{max-width:78%;padding:11px 14px;border-radius:18px;font-size:14px}.in{background:#fff;align-self:flex-start;border-bottom-left-radius:5px}.out{background:#6d35e8;color:#fff;align-self:flex-end;border-bottom-right-radius:5px}.composer{background:#fff;padding:10px;display:flex;gap:8px}.composer input{flex:1;border:1px solid #ddd;border-radius:18px;padding:11px 14px;outline:none}.send{border:0;width:44px;border-radius:16px;background:#6d35e8;color:#fff;font-size:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="home">
+    <header>
+      <div class="brand"><div class="logo">B</div><div><b>Benk Chat</b><br><span>Connect. Chat. Share.</span></div></div>
+      <div class="search">⌕ <input id="search" placeholder="Search chats..." oninput="filterChats()"></div>
+      <div class="tabs"><button class="active">Chats</button><button>Friends</button><button>Calls</button></div>
+    </header>
+    <main>
+      <div class="title">RECENT CHATS</div>
+      <div id="list">
+        <div class="chat" data-name="Angel" onclick="openChat('Angel')"><div class="avatar">A<div class="online"></div></div><div class="info"><div class="name">Angel</div><div class="msg">Hey! How are you?</div></div><div class="time">10:42</div></div>
+        <div class="chat" data-name="Kevin" onclick="openChat('Kevin')"><div class="avatar">K<div class="online"></div></div><div class="info"><div class="name">Kevin</div><div class="msg">See you tomorrow 👍</div></div><div class="time">09:18</div></div>
+        <div class="chat" data-name="Alice" onclick="openChat('Alice')"><div class="avatar">A</div><div class="info"><div class="name">Alice</div><div class="msg">Send me the photo.</div></div><div class="time">Yesterday</div></div>
+      </div>
+    </main>
+    <button class="fab" onclick="alert('New chat coming next!')">＋</button>
+  </div>
+
+  <div id="chat" class="screen">
+    <div class="chathead"><button class="back" onclick="closeChat()">‹</button><div class="avatar" id="chatAvatar">A</div><div><b id="chatName">Angel</b><div style="font-size:12px;color:#777">online</div></div></div>
+    <div id="messages" class="messages"></div>
+    <div class="composer"><input id="message" placeholder="Write a message..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div>
+  </div>
+</div>
+<script>
+let current="";let data=JSON.parse(localStorage.getItem("benk_messages")||"{}");
+function openChat(name){current=name;document.getElementById("home").style.display="none";document.getElementById("chat").classList.add("active");document.getElementById("chatName").textContent=name;document.getElementById("chatAvatar").textContent=name[0];render()}
+function closeChat(){document.getElementById("chat").classList.remove("active");document.getElementById("home").style.display="block"}
+function render(){let box=document.getElementById("messages");let arr=data[current]||[{t:"Hi! Welcome to Benk Chat 👋",o:false},{t:"This is your first working chat prototype.",o:false}];box.innerHTML=arr.map(x=>`<div class="bubble ${x.o?'out':'in'}">${escapeHtml(x.t)}</div>`).join("");box.scrollTop=box.scrollHeight}
+function send(){let i=document.getElementById("message"),t=i.value.trim();if(!t)return;(data[current]||(data[current]=[])).push({t,o:true});localStorage.setItem("benk_messages",JSON.stringify(data));i.value="";render()}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function filterChats(){let q=document.getElementById("search").value.toLowerCase();document.querySelectorAll(".chat").forEach(x=>x.style.display=x.dataset.name.toLowerCase().includes(q)?"flex":"none")}
+</script>
+</body></html>
